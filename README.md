@@ -1,36 +1,47 @@
-# Parse-PE-file
-# 🧩 PE Analyzer – Windows Portable Executable Header Parser
-
-## 📘 Giới thiệu
-**PE Analyzer** là một công cụ dòng lệnh (console tool) viết bằng **C++/WinAPI**, cho phép người dùng phân tích cấu trúc của tệp thực thi **Portable Executable (.exe, .dll)** trên Windows.  
-Ứng dụng đọc và hiển thị các thông tin chi tiết trong file PE như:
-- **DOS Header**
-- **NT Headers**
-- **Section Headers**
-- **Import Table**
-
-Công cụ giúp lập trình viên, sinh viên và nhà nghiên cứu bảo mật hiểu sâu hơn về **cấu trúc PE file** trong hệ điều hành Windows.
+# 🧩 PE Analyzer MFC Application
 
 ---
 
-## ⚙️ Chức năng chính
+## 🧱 Tính năng chính
 
-| Thành phần | Mô tả |
-|-------------|--------|
-| `PrintDOSHeader()` | Hiển thị thông tin cơ bản của DOS header (`e_magic`, `e_lfanew`). |
-| `PrintNTHeaders()` | In ra các thông tin trong NT Header, gồm Signature, Machine, EntryPoint, ImageBase... |
-| `PrintSectionHeaders()` | Liệt kê chi tiết các Section: tên, địa chỉ ảo, kích thước, offset trong file. |
-| `PrintImportTable()` | Phân tích bảng Import, hiển thị danh sách DLL và các hàm được import. |
-| `RVAtoOffset()` | Hàm tiện ích chuyển đổi địa chỉ RVA sang offset thực trong file. |
-
----
-
-## 🧠 Cách hoạt động
-Chương trình:
-1. Mở tệp PE bằng `CreateFileA` và ánh xạ vào bộ nhớ qua `MapViewOfFile`.  
-2. Đọc và phân tích các header theo định dạng chuẩn PE.  
-3. Hiển thị thông tin.  
+- 📂 **Đọc và ánh xạ file PE** bằng API Windows (`CreateFile`, `MapViewOfFile`).
+- 🧠 **Phân tích và hiển thị:**
+  - `IMAGE_DOS_HEADER`
+  - `IMAGE_NT_HEADERS` (hỗ trợ cả PE32 và PE64)
+  - `Section Headers`
+  - `Import Table`
+  - `Export Table`
+- 🪟 **Hiển thị dữ liệu bằng giao diện
+- ⚙️ **Xử lý lỗi và xác thực định dạng PE** (magic signature, e_lfanew, RVA conversion, ...).
 
 ---
 
 
+## ⚙️ Các hàm chính
+
+### 🔹 `CaDlg::ParsePEFile(const CString& filePath)`
+- Mở file PE, ánh xạ vào bộ nhớ, kiểm tra hợp lệ và gọi các hàm hiển thị.
+- Tự động nhận dạng file **PE32 hoặc PE64**.
+
+### 🔹 `DisplayDOSHeader(PIMAGE_DOS_HEADER pDosHeader)`
+- Hiển thị thông tin cơ bản của DOS header (`e_magic`, `e_lfanew`).
+
+### 🔹 `DisplayNTHeaders32/64(PIMAGE_NT_HEADERS32/64 pNtHeaders, LPVOID lpBase)`
+- Hiển thị các trường của NT Header (Signature, Machine, EntryPoint, ImageBase...).
+
+### 🔹 `DisplaySectionHeaders(PIMAGE_NT_HEADERS pNtHeaders, LPVOID lpBase)`
+- Liệt kê các section `.text`, `.data`, `.rsrc`,... và thông tin chi tiết của chúng.
+
+### 🔹 `DisplayImportTable(PIMAGE_NT_HEADERS pNtHeaders, LPVOID lpBase, DWORD fileSize)`
+- Phân tích và hiển thị danh sách DLL và hàm được import.
+
+### 🔹 `DisplayExportTable(PIMAGE_NT_HEADERS pNtHeaders, LPVOID lpBase)`
+- Phân tích và hiển thị danh sách các hàm được export.
+
+### 🔹 `RvaToRawOffset(PIMAGE_NT_HEADERS pNtHeaders, DWORD rva)`
+- Chuyển đổi địa chỉ **RVA** sang **Raw File Offset**.
+
+---
+
+```markdown
+![PE Analyzer Interface](screenshots/app.png)
